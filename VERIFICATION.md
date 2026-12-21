@@ -32,3 +32,33 @@ The meter resets immediately before each measured call. HCU includes a confident
 | Open | 1,440,002 | 2,479,096 | 1,520,000 |
 | First check above line | 716,150 | 1,655,160 | 2,161,000 |
 | First check at line | 716,150 | 1,655,160 | 2,161,000 |
+
+## Multi-transaction SDK integration
+
+Start a fresh, disposable Anvil on loopback only. Use chain 31337 with the default local development accounts. In a second terminal run the commands below after installing dependencies. Stop and discard this Anvil instance afterwards.
+
+```sh
+forge build
+forge test --fork-url http://127.0.0.1:8545 --match-contract SDKTest
+node test/integration.mjs
+```
+
+The JS driver uses the Zama cleartext SDK and independent local transactions. It verifies that the node is Anvil on the local chain, then installs only two gas-metering callbacks at the Foundry VM address. These callbacks are required by the local arithmetic library and do nothing on Anvil. They do not supply prices, balances or comparison results. The cash contract is a test double. The driver reads cleartext results only from the disposable executor. The proof domain matches the local Foundry bootstrap configuration. These gas readings include fixture overhead, have no HCU interpretation, and can vary.
+
+```text
+PASS Cash · local block 2 · gas 808976
+PASS MockPriceOracle · local block 3 · gas 172887
+PASS AegisVault · local block 4 · gas 1835579
+PASS mint · local block 5 · gas 250941
+PASS approve · local block 6 · gas 43986
+PASS seed · local block 7 · gas 1263885
+PASS openConfidentialPosition · local block 8 · gas 2959751
+PASS attestCoverage · local block 9 · gas 583994
+PASS checkAndLiquidate · local block 10 · gas 1973577
+PASS line / debt / collateral · local cleartext 600000000 / 180000000 / 600000000
+PASS setPrice · local block 11 · gas 45185
+PASS checkAndLiquidate · local block 12 · gas 2007961
+PASS line / debt / collateral · local cleartext 600000000 / 0 / 0
+PASS checkAndLiquidate · local block 13 · gas 1908461
+PASS wallet after repeat · local cleartext 1000000000
+```
