@@ -10,7 +10,7 @@ forge test --fork-url https://bsc-testnet-rpc.publicnode.com --fork-block-number
 npm run build
 ```
 
-The fork uses official USDCMock and cUSDCMock bytecode and the Foundry cleartext stack. Only the pre-existing encrypted aggregate supply is assigned a synthetic baseline so local arithmetic can run. No account balance is injected. Mint, approval, wrapping, operator consent and settlement run on the fork. This produces no public transaction. Wallet signing, public relayer, live FHE finality, verification on BscScan and shared deployment are separate checks.
+The fork uses official USDCMock and cUSDCMock bytecode and the Foundry cleartext stack. Only the pre-existing encrypted aggregate supply is assigned a synthetic baseline so local arithmetic can run. No account balance is injected. Mint, approval, wrapping, operator consent and settlement run on the fork. This produces no public transaction. The separate [live test](DEPLOYMENT.md) used a local test-only signer, the Zama public relayer, and real BSC transactions. Sourcify returned a match for both contracts. Browser signing and BscScan source verification have not been demonstrated.
 
 For the SDK test start a fresh isolated Anvil on localhost port 8545. Run the following only on that disposable local node. The first command mirrors the test FHEVM into Anvil. The JS test uses its corresponding gateway domain.
 
@@ -21,11 +21,19 @@ node test/sdk-check.mjs
 
 Browser validation covers initial English with a Chinese browser locale, all 12 languages, Arabic RTL, preference persistence, all three main pages, missing-wallet handling and horizontal viewport overflow at 390 and 1440 px. Translation quality has not had a native-speaker review for every language.
 
+## Reference feed in the complete fork test
+
+Run the following with transaction isolation. Putting all the calls in one EVM transaction exceeds the handle depth limit. Isolating them reproduces the intended transaction boundaries without disabling the meter. The test uses the deployed Chainlink feed on the fork and checks two different lines, duplicate checks and manual closure.
+
+```sh
+forge test --isolate --fork-url https://bsc-testnet-rpc.publicnode.com --fork-block-number 149721660 --match-contract LiveReferenceCheck -vv
+```
+
 ## Local benchmark
 
 The meter resets immediately before each measured call. HCU includes a confidential token test double. Gas is measured with gasleft inside the test runner. These are matched local examples, not BSC receipts. State-dependent gas changes on subsequent calls. The suite checks measured calls against 20 million transaction HCU and 5 million maximum handle HCU.
 
-11 local tests passed, including 256 randomized repayment examples. Two fork tests passed. One used a controlled fixture for both price outcomes and one read the actual BNB/USD feed. The deployed web bytecode uses PriceOracle. MockPriceOracle is confined to tests.
+11 local tests passed, including 256 randomized repayment examples. Two baseline fork tests passed, in addition to the isolated test above. One used a controlled fixture for both price outcomes and one read the actual BNB/USD feed. The deployed web bytecode uses PriceOracle. MockPriceOracle is confined to tests.
 
 | Call | Gas | HCU | Max handle |
 | --- | ---: | ---: | ---: |

@@ -2,9 +2,11 @@
 
 [Web app](https://aegis-vault-fhe.vercel.app/) · BNB Privacy Hackathon · Zama · xkoo115
 
-> **Security notice** — MetaMask displayed a potential phishing or wallet-draining warning on this site. Do not connect or sign while the warning is active. The [review request for the original GitHub Pages origin](https://github.com/MetaMask/eth-phishing-detect/issues/325066) is open. No public contract deployment has been verified.
+> **Security notice** — MetaMask displayed a potential phishing or wallet-draining warning on this site. Do not connect or sign while the warning is active. The [review request for the original GitHub Pages origin](https://github.com/MetaMask/eth-phishing-detect/issues/325066) is open. Use the public receipt viewer without connecting. The tests ran from an isolated testnet account outside the hosted sites.
 
 A treasury can set a private BNB stress threshold, settle a test debt without publishing a liquidation flag, and grant an auditor just one coverage predicate.
+
+[BSC deployment record](DEPLOYMENT.md) · [Check the receipts without a wallet](https://aegis-vault-fhe.vercel.app/#receipts) · [Video walkthrough](https://aegis-vault-fhe.vercel.app/technical.mp4)
 
 ## Explore without a wallet
 
@@ -16,7 +18,7 @@ Open Wallet setup using the steps below. The reserve must be seeded before a loa
 
 Use an independent record on each side of the current Chainlink mark to compare checks. When BNB/USD is at or below the chosen threshold, the contract offsets debt against collateral and transfers the excess to the borrower. Otherwise it transfers encrypted zero. The oracle reads the [BSC testnet BNB/USD proxy](https://testnet.bscscan.com/address/0x2514895c72f50D8bd4B4F9b1110F0D6bD2c97526). The chart shows up to 24 available rounds. The contract refuses stale or invalid data. Manual repayment remains available.
 
-The Audit portal offers two irreversible choices. Coverage discloses whether debt is positive and collateral is at least three times debt. Full access discloses the three handles in the grant transaction. Send the handles to the reader using an agreed channel. They must use the same engine and sign a permit. Share a common deployment through the public build configuration.
+The Audit portal offers two irreversible choices. Coverage discloses whether debt is positive and collateral is at least three times debt. Full access discloses the three handles in the grant transaction. Send the handles to the reader using an agreed channel. They must use the same engine and sign a permit. The public build uses the shared vault by default.
 
 ## Where this differs
 
@@ -35,12 +37,12 @@ npm run build
 npm run preview
 ```
 
-The default language is English. Change the language selector to use simplified or traditional Chinese, Japanese, Korean, Russian, French, German, Arabic, Italian, Spanish or Portuguese. Arabic switches the reading direction. Local storage remembers the locale and deployment addresses. The build contains no sample balances, trades, charts, prefilled financial inputs or fallback quote. Test cases live under test/.
+The default language is English. Change the language selector to use simplified or traditional Chinese, Japanese, Korean, Russian, French, German, Arabic, Italian, Spanish or Portuguese. Arabic switches the reading direction. Local storage remembers the locale. The default engine is pinned in web/deployment.json. The build contains no sample balances, trades, charts, prefilled financial inputs or fallback quote. Test cases live under test/.
 
 ## BSC testnet setup after safety review
 
 1. Use a dedicated test wallet on chain 97 with [test BNB](https://www.bnbchain.org/en/testnet-faucet). Check every transaction in the wallet. No mainnet deployment is supported.
-2. Select **Connect wallet**. With no configured engine, the wallet panel offers to deploy the feed and then the engine. Both transactions are public. The browser stores the resulting addresses for the deploying account. For a shared instance, set VITE_ENGINE_ADDRESS to the engine address and rebuild. Public receipts link to BscScan. No shared deployment is claimed until it has been verified.
+2. The shared testnet instance is listed in [DEPLOYMENT.md](DEPLOYMENT.md). Use the read-only receipt viewer to inspect the confirmed calls. The connected wallet path remains unverified. Do not accept a risk override. Only use the wallet setup steps below after the alert has been resolved.
 3. Enter an amount in wallet setup. Mint [USDCMock](https://testnet.bscscan.com/address/0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC), approve the wrapper for that amount, then wrap into [cUSDCMock](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78). These steps are public. Skip them if the wallet is funded.
 4. Check the engine address and source before granting it 15 minutes of operator access to the entire test balance. Revoke the operator when finished. Trigger checks are permissionless, so an external keeper or a person must call them.
 5. A confirmed transaction may have moved encrypted zero. Decrypt the current record to check the result. The relayer and coprocessor may take time to synchronize. Refresh the records before retrying any transaction.
@@ -52,5 +54,3 @@ Wallet mode uses the SDK BSC testnet preset. Optional VITE_RPC_URL and VITE_RELA
 The original application code is MIT licensed. Dependencies retain their licenses. Tooling follows the [Zama Foundry template](https://github.com/zama-ai/fhevm-foundry-template). The project uses [Zama Solidity and SDK](https://docs.zama.org/protocol), viem, Lucide, Vite and Fontsource. The two entries by xkoo115 share the ConfidentialThresholdEngine, test token double, wallet infrastructure, localization and parts of the interface. Their business contracts, markets, workflows and tests differ. AI assistance was used for implementation and documentation.
 
 See [test evidence](VERIFICATION.md) and [privacy assumptions](THREAT-MODEL.md). These prototypes have no security audit. Use test assets only.
-
-[Technical preview with local transaction evidence](https://aegis-vault-fhe.vercel.app/technical.mp4) · English captions. No public deployment or real-money trading is implied.

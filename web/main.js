@@ -1,3 +1,4 @@
+import { proofPanel, refreshProof, publicAdapter } from "./proof.js";
 import {
   createElement,
   Wallet,
@@ -432,8 +433,9 @@ function render() {
  <aside class="notice"><div class="wrap">${i(ShieldAlert, 16)}<span>${t("alert")}</span>${external(originalIssue, t("review"))}</div></aside>
  <main class="wrap" tabindex="-1" id="content">
  ${V || page ? heading : ""}
- ${page === 0 ? `<div class="mainGrid">${graph()}${form()}</div>${records()}` : page === 1 ? (V ? audit() : `<section class="boundaries"><h2>${i(Radar, 20)}${t("risk")}</h2>${diagram()}<p>${t("native")}</p></section>${records()}`) : receipts()}
+ ${page === 0 ? `<div class="mainGrid">${graph()}${form()}</div>${records()}` : page === 1 ? (V ? audit() : `<section class="boundaries"><h2>${i(Radar, 20)}${t("risk")}</h2>${diagram()}<p>${t("native")}</p></section>${records()}`) : (net?.log.length ? receipts() : "") + proofPanel(t)}
  <footer><span class="bsc-mobile">${coin} BSC Testnet 97</span><span>${i(ShieldCheck)} Zama FHE / ERC-7984</span>${net?.addr ? addr(net.addr) : ""}<span class="footnote">${t("warning")}</span><div class="row">${btn("privacy", t("risk"), "text")}${external("https://github.com/xkoo115/" + project, "GitHub")}${net ? btn("leave", t("disconnect"), "text") : ""}</div></footer></main>`;
+  if (page === 2) void refreshProof();
   if (!page) {
     for (const [id, value] of Object.entries(saved))
       if (value && $("#" + id)) $("#" + id).value = value;
@@ -520,6 +522,7 @@ async function act(action) {
   if (busy) return;
   const [a, j] = action.split(":"),
     r = j == null ? view() : list()[+j];
+  if (a === "chainRefresh") return refreshProof();
   if (a === "exit") return close();
   if (a === "leave") return location.reload();
   if (a === "tab") {
