@@ -1,0 +1,48 @@
+# AegisVault
+
+[Web app](https://xkoo115.github.io/aegis-vault-fhe/) · BNB Privacy Hackathon · Zama · xkoo115
+
+A treasury can set a private BNB stress threshold, settle a test debt without publishing a liquidation flag, and grant an auditor just one coverage predicate.
+
+## What to try
+
+Open Wallet setup using the steps below. The reserve must be seeded before a loan can be paid. **A reserve contribution is a permanent donation of test tokens.** The application limits debt to half the actual collateral and to available liquidity. If the requested loan fails either check, the debt becomes zero. The borrower can reclaim deposited collateral through repayment and close.
+
+Use an independent record on each side of the current Chainlink mark to compare checks. When BNB/USD is at or below the chosen threshold, the contract offsets debt against collateral and transfers the excess to the borrower. Otherwise it transfers encrypted zero. The oracle reads the [BSC testnet BNB/USD proxy](https://testnet.bscscan.com/address/0x2514895c72f50D8bd4B4F9b1110F0D6bD2c97526). The chart shows up to 24 available rounds. The contract refuses stale or invalid data. Manual repayment remains available.
+
+The Audit portal offers two irreversible choices. Coverage discloses whether debt is positive and collateral is at least three times debt. Full access discloses the three handles in the grant transaction. Send the handles to the reader using an agreed channel. They must use the same engine and sign a permit. Share a common deployment through the public build configuration.
+
+## Where this differs
+
+[GhostLend](https://github.com/Himess/ghostlend) describes a one-bit liquidation reveal. [null402](https://www.zama.org/post/zama-at-the-pl-genesis-hackathon-the-winning-projects) explores private solvency checks. Here, settlement uses no public trigger result. The fixed audit predicate is delivered to an authorized reader separately. The position has same-asset collateral and debt. BNB is a voluntary risk signal. This model demonstrates protective netting, not a two-asset lending market. Next milestone is independent collateral pricing and a redeemable lender reserve with explicit loss accounting.
+
+## Run locally
+
+Use Node 22.12+ and Foundry 1.7.1. The generated web/contracts.json bundles the ABI and deployment bytecode. Rebuild it after changing contracts.
+
+```sh
+npm ci
+forge soldeer install
+npm run artifacts
+npm test
+npm run build
+npm run preview
+```
+
+The default language is English. Change the language selector to use simplified or traditional Chinese, Japanese, Korean, Russian, French, German, Arabic, Italian, Spanish or Portuguese. Arabic switches the reading direction. Local storage remembers the locale and deployment addresses. The build contains no sample balances, trades, charts, prefilled financial inputs or fallback quote. Test cases live under test/.
+
+## BSC testnet setup
+
+1. Use a dedicated test wallet on chain 97 with [test BNB](https://www.bnbchain.org/en/testnet-faucet). Check every transaction in the wallet. No mainnet deployment is supported.
+2. Select **Connect wallet**. With no configured engine, the wallet panel offers to deploy the feed and then the engine. Both transactions are public. The browser stores the resulting addresses for the deploying account. For a shared instance, set VITE_ENGINE_ADDRESS to the engine address and rebuild. Public receipts link to BscScan. No shared deployment is claimed until it has been verified.
+3. Enter an amount in wallet setup. Mint [USDCMock](https://testnet.bscscan.com/address/0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC), approve the wrapper for that amount, then wrap into [cUSDCMock](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78). These steps are public. Skip them if the wallet is funded.
+4. Check the engine address and source before granting it 15 minutes of operator access to the entire test balance. Revoke the operator when finished. Trigger checks are permissionless, so an external keeper or a person must call them.
+5. A confirmed transaction may have moved encrypted zero. Decrypt the current record to check the result. The relayer and coprocessor may take time to synchronize. Refresh the records before retrying any transaction.
+
+Wallet mode uses the SDK BSC testnet preset. Optional VITE_RPC_URL and VITE_RELAYER_URL are public endpoints. If authentication is needed, use a private server-side proxy and point the browser at its public URL. Keep secrets out of frontend settings.
+
+## Provenance and verification
+
+The original application code is MIT licensed. Dependencies retain their licenses. Tooling follows the [Zama Foundry template](https://github.com/zama-ai/fhevm-foundry-template). The project uses [Zama Solidity and SDK](https://docs.zama.org/protocol), viem, Lucide, Vite and Fontsource. The two entries by xkoo115 share the ConfidentialThresholdEngine, test token double, wallet infrastructure, localization and parts of the interface. Their business contracts, markets, workflows and tests differ. AI assistance was used for implementation and documentation.
+
+See [test evidence](VERIFICATION.md) and [privacy assumptions](THREAT-MODEL.md). These prototypes have no security audit. Use test assets only.
